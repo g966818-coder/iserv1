@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>Überraschung</title>
+<meta name="robots" content="noindex,nofollow">
+<style>
+  body { font-family: sans-serif; background:#f3f6fb; display:flex; justify-content:center; align-items:center; height:100vh; margin:0; }
+  .karte { background:#fff; padding:20px; border-radius:12px; box-shadow:0 8px 30px rgba(10,30,60,0.08); max-width:400px; text-align:center; }
+  input, button { width:100%; padding:10px; margin-top:10px; border-radius:8px; border:1px solid #dfe6f2; }
+  button { background:#007acc; color:#fff; border:none; font-weight:600; cursor:pointer; }
+</style>
+</head>
+<body>
+<div class="karte">
+  <h2>Willkommen zum Streich 😄</h2>
+  <p>Drücke auf „Akzeptieren“, um teilzunehmen und Push-Benachrichtigungen zu erhalten.</p>
+  <input id="name" type="text" placeholder="Dein Name (freiwillig)">
+  <button id="akzeptieren">Akzeptieren</button>
+  <p id="status"></p>
+</div>
+
+<!-- Firebase einbinden -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-messaging-compat.js"></script>
+
+<script>
+  // Firebase-Konfiguration (DEINEN KEY HIER EINTRAGEN)
+  const firebaseConfig = {
+    apiKey: "DEIN_API_KEY",
+    authDomain: "DEIN_PROJECT.firebaseapp.com",
+    projectId: "DEIN_PROJECT",
+    messagingSenderId: "DEINE_SENDER_ID",
+    appId: "DEINE_APP_ID"
+  };
+  firebase.initializeApp(firebaseConfig);
+  const messaging = firebase.messaging();
+
+  document.getElementById('akzeptieren').onclick = async () => {
+    const name = document.getElementById('name').value || 'Unbekannt';
+    const status = document.getElementById('status');
+    try {
+      await messaging.requestPermission();
+      const token = await messaging.getToken({vapidKey: 'DEIN_VAPID_KEY'});
+      console.log('Token:', token, 'Name:', name);
+      status.textContent = 'Push-Benachrichtigungen aktiviert! 🎉';
+    } catch(e){
+      console.error(e);
+      status.textContent = 'Push konnte nicht aktiviert werden.';
+    }
+  };
+</script>
+</body>
+</html>
